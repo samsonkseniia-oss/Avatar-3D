@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Эхо Аурелии — 3D-приключение</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #07151b; font-family: system-ui, sans-serif; color: #e8fff8; }
+    canvas { display: block; }
+    #ui { position: fixed; inset: 0; pointer-events: none; }
+    #brand { position: absolute; top: 20px; left: 22px; text-shadow: 0 2px 12px #001; }
+    #brand h1 { margin: 0; font-size: 19px; letter-spacing: .18em; color: #a7ffe5; }
+    #brand p { margin: 5px 0; opacity: .8; font-size: 12px; }
+    #quest { position: absolute; top: 22px; right: 22px; width: min(300px, calc(100vw - 44px)); padding: 14px 16px; background: #06161bcc; border: 1px solid #79e7c566; border-radius: 12px; box-shadow: 0 8px 35px #0018; }
+    #quest b { color: #9fffe0; display: block; margin-bottom: 5px; }
+    #quest span { font-size: 13px; line-height: 1.5; opacity: .92; }
+    #prompt { position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%); padding: 10px 15px; border-radius: 10px; background: #06161bdd; border: 1px solid #8ffff080; display: none; }
+    #help { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); text-align: center; font-size: 12px; color: #d7fff1; opacity: .85; text-shadow: 0 2px 8px #000; white-space: nowrap; }
+    #start { position: fixed; inset: 0; display: grid; place-items: center; background: linear-gradient(#06121dcc,#07151beF); z-index: 4; }
+    #card { max-width: 470px; margin: 20px; padding: 30px; border: 1px solid #83f8d477; border-radius: 18px; background: #071a20eF; box-shadow: 0 20px 80px #0009; text-align: center; }
+    #card h2 { margin: 0 0 10px; color: #a7ffe5; letter-spacing: .12em; }
+    #card p { line-height: 1.6; color: #d5eee7; }
+    button { pointer-events: auto; cursor: pointer; border: 0; border-radius: 999px; padding: 12px 24px; color: #06201a; font-weight: 800; background: linear-gradient(90deg,#91f8ce,#74d9ee); }
+    #toast { position: absolute; bottom: 150px; left: 50%; transform: translateX(-50%); background: #071a20ed; border: 1px solid #98ffdf77; border-radius: 12px; padding: 12px 18px; display:none; }
+    #crosshair { position:absolute; top:50%; left:50%; width:5px; height:5px; border:1px solid #d6fff0aa; border-radius:50%; transform:translate(-50%,-50%); }
+  </style>
+</head>
+<body>
+  <div id="ui">
+    <div id="brand"><h1>ЭХО АУРЕЛИИ</h1><p>Хроники живого леса</p></div>
+    <div id="quest"><b>Задание · Голос источника</b><span id="objective">Найди три световых семени в лесу.</span></div>
+    <div id="crosshair"></div>
+    <div id="prompt">Нажми <b>E</b>, чтобы исследовать</div>
+    <div id="toast"></div>
+    <div id="help">WASD — движение · мышь — обзор · E — взаимодействие · Esc — отпустить мышь</div>
+  </div>
+  <div id="start">
+    <div id="card">
+      <h2>ЭХО АУРЕЛИИ</h2>
+      <p>Лес гаснет. Найди три световых семени и верни их к древнему источнику, чтобы пробудить сердце долины.</p>
+      <p>Исследуй тропу, слушай лес и следуй за голубыми огнями.</p>
+      <button id="play">Войти в лес</button>
+    </div>
+  </div>
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x07171d);
+    scene.fog = new THREE.FogExp2(0x0b2228, 0.018);
+
+    const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 180);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0x9beaff, 0x142219, 1.8));
+    const moon = new THREE.DirectionalLight(0x83d9ff, 2.2);
+    moon.position.set(-12, 24, 10);
+    moon.castShadow = true;
+    scene.add(moon);
+
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(180, 180, 48, 48),
+      new THREE.MeshStandardMaterial({ color: 0x183d31, roughness: 1 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Gently winding, luminous path
+    const pathPoints = [];
+    for (let i = 0; i <= 24; i++) {
+      const z = 20 - i * 2;
+      pathPoints.push(new THREE.Vector3(Math.sin(i * 0.22) * 4, 0.045, z));
+    }
+    const path = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pathPoints), 100, 2.2, 8, false),
+      new THREE.MeshStandardMaterial({ color: 0x315e4b, emissive: 0x0a2418, roughness: 1 })
+    );
+    scene.add(path);
+
+    // Ancient trees
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x382f2a, roughness: .95 });
+    const leafMats = [
+      new THREE.MeshStandardMaterial({ color: 0x174d45, emissive: 0x06211e, roughness: .85 }),
+      new THREE.MeshStandardMaterial({ color: 0x24583e, emissive: 0x071a10, roughness: .9 }),
+      new THREE.MeshStandardMaterial({ color: 0x28616a, emissive: 0x092328, roughness: .8 })
+    ];
+    let seed = 8492;
+    function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+
+    for (let i = 0; i < 145; i++) {
+      const x = (rand() - .5) * 100;
+      const z = (rand() - .5) * 100;
+      if (Math.abs(x - Math.sin((20 - z) * .11) * 4) < 4.2) continue;
+      const h = 5 + rand() * 8;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.35, .75, h, 7), trunkMat);
+      trunk.position.set(x, h / 2, z);
+      trunk.castShadow = true;
+      trunk.receiveShadow = true;
+      scene.add(trunk);
+      const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(2.5 + rand() * 2.2, 1), leafMats[Math.floor(rand() * leafMats.length)]);
+      crown.position.set(x, h + 1.2, z);
+      crown.scale.y = .8 + rand() * .8;
+      crown.castShadow = true;
+      scene.add(crown);
+      if (rand() > .5) {
+        const glow = new THREE.PointLight(0x44e6d0, 1.1, 8);
+        glow.position.set(x + (rand() - .5) * 2, h + 1, z);
+        scene.add(glow);
+      }
+    }
+
+    // Fern-like glowing plants
+    const plantMat = new THREE.MeshStandardMaterial({ color: 0x42c8a7, emissive: 0x0c4536, roughness: .7 });
+    for (let i = 0; i < 120; i++) {
+      const x = (rand() - .5) * 65, z = (rand() - .5) * 65;
+      const stem = new THREE.Mesh(new THREE.ConeGeometry(.18, 1.3 + rand(), 5), plantMat);
+      stem.position.set(x, .55, z);
+      stem.rotation.z = (rand() - .5) * .7;
+      scene.add(stem);
+    }
+
+    // Player: original explorer silhouette
+    const player = new THREE.Group();
+    const suit = new THREE.MeshStandardMaterial({ color: 0x2a9c8c, roughness: .48, emissive: 0x06221d });
+    const trim = new THREE.MeshStandardMaterial({ color: 0xd5a66b, metalness: .35, roughness: .4 });
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(.38, .85, 5, 8), suit);
+    body.position.y = 1.25;
+    body.castShadow = true;
+    player.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.31, 16, 12), new THREE.MeshStandardMaterial({ color: 0x8dd7b9, roughness: .4 }));
+    head.position.y = 2.08;
+    player.add(head);
+    const backpack = new THREE.Mesh(new THREE.BoxGeometry(.48,.62,.22), trim);
+    backpack.position.set(0,1.35,.35);
+    player.add(backpack);
+    const lamp = new THREE.PointLight(0x64ffe1, 1.2, 8);
+    lamp.position.set(0, 1.8, -.3);
+    player.add(lamp);
+    player.position.set(0, 0, 16);
+    scene.add(player);
+
+    // Collectibles and the ancient source
+    const seeds = [];
+    const seedPositions = [[-7, 0, 2], [7, 0, -13], [-5, 0, -28]];
+    seedPositions.forEach((p, i) => {
+      const group = new THREE.Group();
+      const crystal = new THREE.Mesh(
+        new THREE.OctahedronGeometry(.65, 1),
+        new THREE.MeshStandardMaterial({ color: 0x8ffff0, emissive: 0x26e8d0, emissiveIntensity: 2.2, metalness: .15, roughness: .2 })
+      );
+      crystal.position.y = .9;
+      group.add(crystal);
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(.95,.035,6,40),
+        new THREE.MeshBasicMaterial({ color: 0x72ffe6 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = .45;
+      group.add(ring);
+      const light = new THREE.PointLight(0x46ffe0, 2.3, 10);
+      light.position.y = 1;
+      group.add(light);
+      group.position.set(...p);
+      group.userData.index = i;
+      scene.add(group);
+      seeds.push(group);
+    });
+
+    const shrine = new THREE.Group();
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x526d61, roughness: .78 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.7, .8, 9), stoneMat);
+    base.position.y = .4;
+    shrine.add(base);
+    const monolith = new THREE.Mesh(new THREE.OctahedronGeometry(1.05, 0), new THREE.MeshStandardMaterial({
+      color: 0x8ffff0, emissive: 0x1cdbc3, emissiveIntensity: .4, metalness: .25, roughness: .25
+    }));
+    monolith.position.y = 2.2;
+    shrine.add(monolith);
+    const shrineLight = new THREE.PointLight(0x43f5d2, .5, 16);
+    shrineLight.position.y = 2;
+    shrine.add(shrineLight);
+    shrine.position.set(0,0,-39);
+    scene.add(shrine);
+
+    // Floating spores
+    const spores = [];
+    const sporeMat = new THREE.MeshBasicMaterial({ color: 0x8cf9df });
+    for (let i = 0; i < 90; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(.035 + rand() * .045, 6, 6), sporeMat);
+      m.position.set((rand() - .5) * 65, 1 + rand() * 12, (rand() - .5) * 65);
+      scene.add(m);
+      spores.push({ mesh: m, speed: .3 + rand() * .8, phase: rand() * 6 });
+    }
+
+    const objective = document.getElementById('objective');
+    const prompt = document.getElementById('prompt');
+    const toast = document.getElementById('toast');
+    let collected = 0, completed = false, toastTimer;
+    function showToast(text) {
+      toast.textContent = text;
+      toast.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.style.display = 'none', 3000);
+    }
+    function distance(a,b) { return Math.hypot(a.x-b.x, a.z-b.z); }
+
+    let yaw = 0, pitch = -.15, locked = false;
+    const keys = {};
+    document.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (e.code === 'KeyE') interact();
+    });
+    document.addEventListener('keyup', e => keys[e.code] = false);
+    document.addEventListener('mousemove', e => {
+      if (!locked) return;
+      yaw -= e.movementX * .0022;
+      pitch = Math.max(-.8, Math.min(.55, pitch - e.movementY * .0018));
+    });
+    document.addEventListener('pointerlockchange', () => locked = document.pointerLockElement === renderer.domElement);
+
+    function interact() {
+      if (!locked) return;
+      for (const s of seeds) {
+        if (!s.visible || distance(player.position, s.position) > 2.6) continue;
+        s.visible = false;
+        collected++;
+        if (collected < 3) {
+          objective.textContent = `Световых семян найдено: ${collected} из 3. Ищи дальше.`;
+          showToast('Световое семя собрано. Лес отвечает тихим звоном.');
+        } else {
+          objective.textContent = 'Отнеси три семени к древнему источнику.';
+          showToast('Все три семени у тебя. Источник ждёт впереди, в глубине леса.');
+        }
+        return;
+      }
+      if (distance(player.position, shrine.position) < 4) {
+        if (collected === 3 && !completed) {
+          completed = true;
+          monolith.material.emissiveIntensity = 3;
+          shrineLight.intensity = 5;
+          scene.fog.color.set(0x16483d);
+          scene.fog.density = .012;
+          objective.textContent = 'Долина пробуждена. Спасибо, хранитель леса!';
+          showToast('Источник проснулся — по долине снова разливается свет.');
+        } else if (collected < 3) {
+          showToast(`Источник молчит. Ему нужны семена: ${collected} из 3.`);
+        } else {
+          showToast('Свет вернулся в долину. Путь открыт.');
+        }
+        return;
+      }
+      showToast('Здесь пока нет ничего, с чем можно взаимодействовать.');
+    }
+
+    const clock = new THREE.Clock();
+    const forward = new THREE.Vector3();
+    const right = new THREE.Vector3();
+    const move = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), .04);
+      const t = clock.elapsedTime;
+
+      for (const s of seeds) {
+        if (s.visible) {
+          s.rotation.y += dt * .6;
+          s.position.y = Math.sin(t * 2 + s.userData.index) * .12;
+        }
+      }
+      monolith.rotation.y += dt * .35;
+      monolith.position.y = 2.2 + Math.sin(t * 1.5) * .12;
+      spores.forEach((p,i) => {
+        p.mesh.position.y += Math.sin(t * p.speed + p.phase) * dt * .18;
+        p.mesh.position.x += Math.cos(t * .22 + p.phase) * dt * .12;
+      });
+
+      forward.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+      right.set(Math.cos(yaw), 0, -Math.sin(yaw));
+      move.set(0,0,0);
+      if (keys.KeyW || keys.ArrowUp) move.add(forward);
+      if (keys.KeyS || keys.ArrowDown) move.sub(forward);
+      if (keys.KeyD || keys.ArrowRight) move.add(right);
+      if (keys.KeyA || keys.ArrowLeft) move.sub(right);
+      if (move.lengthSq()) {
+        move.normalize().multiplyScalar(dt * (keys.ShiftLeft ? 8 : 5));
+        player.position.add(move);
+        player.position.x = THREE.MathUtils.clamp(player.position.x, -48, 48);
+        player.position.z = THREE.MathUtils.clamp(player.position.z, -48, 48);
+        player.rotation.y = Math.atan2(-move.x, -move.z);
+      }
+
+      const target = player.position.clone().add(new THREE.Vector3(0,1.65,0));
+      const camOffset = new THREE.Vector3(Math.sin(yaw) * 5, 2.3 + pitch * 2, Math.cos(yaw) * 5);
+      camera.position.lerp(target.clone().add(camOffset), 1 - Math.exp(-7 * dt));
+      camera.lookAt(target);
+
+      let nearby = false;
+      for (const s of seeds) if (s.visible && distance(player.position, s.position) < 2.7) nearby = true;
+      if (distance(player.position, shrine.position) < 4) nearby = true;
+      prompt.style.display = nearby && locked ? 'block' : 'none';
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    document.getElementById('play').addEventListener('click', () => {
+      document.getElementById('start').style.display = 'none';
+      renderer.domElement.requestPointerLock();
+    });
+    renderer.domElement.addEventListener('click', () => {
+      if (document.getElementById('start').style.display === 'none' && !locked) renderer.domElement.requestPointerLock();
+    });
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+  </script>
+</body>
+</html>
