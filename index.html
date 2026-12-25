@@ -39,7 +39,7 @@
     <div id="card">
       <h1>ЭХО АУРЕЛИИ</h1>
       <p>Лес теряет свет. Исследуй тропу, найди три световых семени и верни их древнему источнику.</p>
-      <p>Нажми кнопку, затем осматривайся мышью. Собирай семена клавишей <b>E</b>.</p>
+      <p>Теперь персонаж виден со спины. Нажми кнопку, затем осматривайся мышью и перемещайся клавишами WASD.</p>
       <button id="play">Войти в лес</button>
     </div>
   </div>
@@ -47,33 +47,35 @@
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x061516);
-    scene.fog = new THREE.FogExp2(0x061516, 0.020);
+    scene.background = new THREE.Color(0x071918);
+    scene.fog = new THREE.FogExp2(0x071918, 0.012);
 
-    const camera = new THREE.PerspectiveCamera(73, innerWidth / innerHeight, 0.1, 150);
+    const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.1, 180);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.15;
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0x8ddde0, 0x061d18, 1.25));
-    const moon = new THREE.DirectionalLight(0x63c9cb, 1.45);
-    moon.position.set(-15, 24, 8);
+    scene.add(new THREE.HemisphereLight(0x9be9df, 0x10251c, 1.8));
+
+    const moon = new THREE.DirectionalLight(0x7ad8d0, 2.2);
+    moon.position.set(-12, 24, 10);
     moon.castShadow = true;
     moon.shadow.mapSize.set(1024, 1024);
     scene.add(moon);
 
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x003c37, roughness: 1 });
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), groundMat);
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(180, 180),
+      new THREE.MeshStandardMaterial({ color: 0x073a34, roughness: 1 })
+    );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    // Low-poly rolling terrain to match the reference scene.
     function makeHill(x, z, sx, sy, sz, color) {
       const hill = new THREE.Mesh(
         new THREE.IcosahedronGeometry(1, 1),
@@ -81,173 +83,196 @@
       );
       hill.position.set(x, sy * .42, z);
       hill.scale.set(sx, sy, sz);
-      hill.castShadow = true;
       hill.receiveShadow = true;
+      hill.castShadow = true;
       scene.add(hill);
-      return hill;
     }
-    makeHill(15, -13, 30, 7, 18, 0x006b60);
-    makeHill(-30, -24, 17, 4, 12, 0x00544c);
-    makeHill(38, 6, 18, 5, 14, 0x00574e);
+    makeHill(15, -16, 23, 5, 14, 0x07594e);
+    makeHill(-30, -24, 15, 3.5, 11, 0x06483f);
+    makeHill(38, 6, 16, 4, 12, 0x075248);
 
-    // Winding, darker trail leading into the forest.
     const trailPoints = [];
     for (let i = 0; i <= 30; i++) {
       const z = 22 - i * 2.5;
       trailPoints.push(new THREE.Vector3(Math.sin(i * .15) * 2.5, .035, z));
     }
     const trail = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trailPoints), 120, 4.3, 8, false),
-      new THREE.MeshStandardMaterial({ color: 0x00322e, roughness: 1 })
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trailPoints), 120, 3.7, 8, false),
+      new THREE.MeshStandardMaterial({ color: 0x06312d, roughness: 1 })
     );
     scene.add(trail);
 
-    // A dense grove of angular trees.
-    let seedRand = 9421;
+    let randomSeed = 8457;
     function random() {
-      seedRand = (seedRand * 1664525 + 1013904223) >>> 0;
-      return seedRand / 4294967296;
+      randomSeed = (randomSeed * 1664525 + 1013904223) >>> 0;
+      return randomSeed / 4294967296;
     }
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x071c1d, roughness: 1, flatShading: true });
+
+    // Smaller trunks and canopies leave the character and path visible.
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x102523, roughness: 1, flatShading: true });
     const canopyMats = [
-      new THREE.MeshStandardMaterial({ color: 0x00372d, roughness: 1, flatShading: true }),
-      new THREE.MeshStandardMaterial({ color: 0x00483f, roughness: 1, flatShading: true }),
-      new THREE.MeshStandardMaterial({ color: 0x063c4a, roughness: 1, flatShading: true })
+      new THREE.MeshStandardMaterial({ color: 0x075247, roughness: 1, flatShading: true }),
+      new THREE.MeshStandardMaterial({ color: 0x0a6658, roughness: 1, flatShading: true }),
+      new THREE.MeshStandardMaterial({ color: 0x0b4b55, roughness: 1, flatShading: true })
     ];
 
-    for (let i = 0; i < 165; i++) {
+    for (let i = 0; i < 145; i++) {
       const x = (random() - .5) * 100;
-      const z = (random() - .5) * 105;
+      const z = (random() - .5) * 100;
       const pathX = Math.sin((22 - z) * .06) * 2.5;
-      if (Math.abs(x - pathX) < 4.7) continue;
+      if (Math.abs(x - pathX) < 5.2) continue;
 
-      const height = 5 + random() * 7;
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.42, .78, height, 6), trunkMat);
+      const height = 4.5 + random() * 4.5;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.24, .45, height, 6), trunkMat);
       trunk.position.set(x, height / 2, z);
-      trunk.rotation.z = (random() - .5) * .09;
       trunk.castShadow = true;
       scene.add(trunk);
 
       const crown = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(2.5 + random() * 2.7, 0),
+        new THREE.IcosahedronGeometry(1.7 + random() * 1.3, 0),
         canopyMats[Math.floor(random() * canopyMats.length)]
       );
-      crown.position.set(x, height + 1.25, z);
-      crown.scale.y = .8 + random() * .45;
+      crown.position.set(x, height + 1.2, z);
+      crown.scale.y = .8 + random() * .35;
       crown.castShadow = true;
       scene.add(crown);
 
-      if (random() > .68) {
-        const glow = new THREE.PointLight(0x19a98f, .8, 8);
+      if (random() > .78) {
+        const glow = new THREE.PointLight(0x32dcbc, .8, 8);
         glow.position.set(x, height + .6, z);
         scene.add(glow);
       }
     }
 
-    // Stylized luminous grass clusters.
     const grassMat = new THREE.MeshStandardMaterial({
-      color: 0x11a997, emissive: 0x063d3b, roughness: .8, flatShading: true
+      color: 0x22b69f, emissive: 0x074b40, roughness: .8, flatShading: true
     });
-    for (let i = 0; i < 135; i++) {
+    for (let i = 0; i < 110; i++) {
       const x = (random() - .5) * 62;
       const z = (random() - .5) * 62;
-      const blade = new THREE.Mesh(new THREE.ConeGeometry(.22, .9 + random() * .7, 4), grassMat);
-      blade.position.set(x, .48, z);
-      blade.rotation.z = (random() - .5) * .5;
+      const blade = new THREE.Mesh(new THREE.ConeGeometry(.15, .55 + random() * .4, 4), grassMat);
+      blade.position.set(x, .3, z);
       scene.add(blade);
     }
 
-    // First-person explorer arms and a small chest device, not a film character.
+    // Visible third-person explorer, with original design.
     const player = new THREE.Group();
     player.position.set(0, 0, 15);
     scene.add(player);
 
-    const suitMat = new THREE.MeshStandardMaterial({ color: 0x078a84, roughness: .5, metalness: .05 });
-    const packMat = new THREE.MeshStandardMaterial({ color: 0x3c563d, roughness: .85 });
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.36, .86, 5, 8), suitMat);
-    torso.position.set(0, 1.28, -.16);
-    player.add(torso);
+    const suitMat = new THREE.MeshStandardMaterial({
+      color: 0x16a995, roughness: .48, emissive: 0x06352d
+    });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x263e35, roughness: .85 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0x72cdb8, roughness: .48 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xe6bf7c, roughness: .55 });
 
-    const pack = new THREE.Mesh(new THREE.BoxGeometry(.52, .66, .22), packMat);
-    pack.position.set(0, 1.34, .18);
-    player.add(pack);
-
-    const headMat = new THREE.MeshStandardMaterial({ color: 0x45b4a9, roughness: .42, metalness: .08 });
-    const head = new THREE.Mesh(new THREE.SphereGeometry(.39, 12, 10), headMat);
-    head.position.set(0, 2.02, -.18);
-    player.add(head);
-
-    const forearmMat = new THREE.MeshStandardMaterial({ color: 0x078a84, roughness: .6 });
-    for (const side of [-1, 1]) {
-      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(.12, .55, 4, 6), forearmMat);
-      arm.position.set(side * .48, 1.12, -.22);
-      arm.rotation.z = side * -.18;
-      player.add(arm);
+    function addPart(geometry, material, x, y, z, parent = player) {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
     }
-    const device = new THREE.Mesh(new THREE.BoxGeometry(.52, .7, .07), packMat);
-    device.position.set(0, 1.28, -.545);
-    player.add(device);
 
-    // Three floating light seeds.
+    // Torso, neck, head.
+    addPart(new THREE.CapsuleGeometry(.34, .68, 5, 8), suitMat, 0, 1.24, 0);
+    addPart(new THREE.CylinderGeometry(.12, .14, .2, 8), skinMat, 0, 1.76, 0);
+    const head = addPart(new THREE.SphereGeometry(.29, 14, 12), skinMat, 0, 2.08, 0);
+    head.scale.set(1, 1.08, .95);
+
+    // Hair cap and simple original side locks.
+    addPart(new THREE.SphereGeometry(.3, 12, 8, 0, Math.PI * 2, 0, Math.PI * .48), darkMat, 0, 2.16, -.025);
+    for (const side of [-1, 1]) {
+      const lock = addPart(new THREE.CylinderGeometry(.035, .06, .55, 6), darkMat, side * .25, 1.91, .015);
+      lock.rotation.z = side * -.1;
+    }
+
+    // Shoulders, arms, hands.
+    for (const side of [-1, 1]) {
+      addPart(new THREE.SphereGeometry(.18, 8, 8), suitMat, side * .43, 1.52, 0);
+      const upperArm = addPart(new THREE.CapsuleGeometry(.105, .43, 4, 6), skinMat, side * .49, 1.24, 0);
+      upperArm.rotation.z = side * -.12;
+      const forearm = addPart(new THREE.CapsuleGeometry(.085, .36, 4, 6), skinMat, side * .53, .88, 0);
+      forearm.rotation.z = side * -.08;
+      addPart(new THREE.SphereGeometry(.105, 8, 8), skinMat, side * .54, .62, -.01);
+    }
+
+    // Belt and simple tunic panels.
+    addPart(new THREE.CylinderGeometry(.29, .32, .14, 10), trimMat, 0, .88, 0);
+    const tunic = addPart(new THREE.BoxGeometry(.52, .48, .08), darkMat, 0, .61, -.19);
+    tunic.rotation.x = -.12;
+    addPart(new THREE.BoxGeometry(.12, .4, .09), trimMat, .12, .62, -.24);
+
+    // Legs and boots.
+    for (const side of [-1, 1]) {
+      const leg = addPart(new THREE.CapsuleGeometry(.13, .52, 4, 6), suitMat, side * .17, .35, 0);
+      leg.rotation.z = side * .025;
+      addPart(new THREE.BoxGeometry(.19, .12, .34), darkMat, side * .17, .08, -.08);
+    }
+
+    // Small pack with a softly glowing indicator.
+    addPart(new THREE.BoxGeometry(.4, .48, .19), darkMat, 0, 1.25, .31);
+    const packLight = new THREE.PointLight(0x62ffe0, .5, 4);
+    packLight.position.set(0, 1.45, .45);
+    player.add(packLight);
+
+    // Collectible luminous seeds.
     const seeds = [];
     const seedPositions = [[-8, 0, 0], [8, 0, -16], [-7, 0, -31]];
     seedPositions.forEach((position, index) => {
       const group = new THREE.Group();
       const orb = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(.63, 0),
+        new THREE.IcosahedronGeometry(.56, 0),
         new THREE.MeshStandardMaterial({
-          color: 0xcafff4, emissive: 0x4effdf, emissiveIntensity: 2.1, flatShading: true
+          color: 0xcafff4, emissive: 0x4effdf, emissiveIntensity: 2.2, flatShading: true
         })
       );
-      orb.position.y = .85;
+      orb.position.y = .8;
       group.add(orb);
 
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(.92, .035, 5, 32),
+        new THREE.TorusGeometry(.8, .03, 5, 30),
         new THREE.MeshBasicMaterial({ color: 0x91ffe8 })
       );
       ring.rotation.x = Math.PI / 2;
-      ring.position.y = .35;
+      ring.position.y = .32;
       group.add(ring);
 
-      const light = new THREE.PointLight(0x66ffe4, 2, 9);
-      light.position.y = 1;
+      const light = new THREE.PointLight(0x66ffe4, 1.8, 8);
+      light.position.y = .9;
       group.add(light);
 
-      group.position.set(position[0], position[1], position[2]);
+      group.position.set(position[0], 0, position[2]);
       group.userData.index = index;
       scene.add(group);
       seeds.push(group);
     });
 
-    // Ancient forest source.
+    // Ancient source at the end of the trail.
     const shrine = new THREE.Group();
-    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x35534e, roughness: .85, flatShading: true });
-    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.5, .7, 7), stoneMat);
-    plinth.position.y = .35;
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x47655b, roughness: .85, flatShading: true });
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, .55, 7), stoneMat);
+    plinth.position.y = .28;
     shrine.add(plinth);
-
     const source = new THREE.Mesh(
-      new THREE.OctahedronGeometry(1, 0),
-      new THREE.MeshStandardMaterial({
-        color: 0xaffff0, emissive: 0x128c7d, emissiveIntensity: .6, flatShading: true
-      })
+      new THREE.OctahedronGeometry(.78, 0),
+      new THREE.MeshStandardMaterial({ color: 0xbafff1, emissive: 0x168d7d, emissiveIntensity: .6, flatShading: true })
     );
-    source.position.y = 1.8;
+    source.position.y = 1.5;
     shrine.add(source);
-
-    const sourceLight = new THREE.PointLight(0x4bffe0, .45, 16);
-    sourceLight.position.y = 1.8;
+    const sourceLight = new THREE.PointLight(0x4bffe0, .5, 14);
+    sourceLight.position.y = 1.5;
     shrine.add(sourceLight);
     shrine.position.set(0, 0, -42);
     scene.add(shrine);
 
-    // Floating spores add depth and movement.
     const spores = [];
     const sporeMat = new THREE.MeshBasicMaterial({ color: 0x9effe8 });
-    for (let i = 0; i < 100; i++) {
-      const spore = new THREE.Mesh(new THREE.SphereGeometry(.025 + random() * .035, 5, 5), sporeMat);
-      spore.position.set((random() - .5) * 70, 1 + random() * 13, (random() - .5) * 75);
+    for (let i = 0; i < 75; i++) {
+      const spore = new THREE.Mesh(new THREE.SphereGeometry(.025 + random() * .03, 5, 5), sporeMat);
+      spore.position.set((random() - .5) * 65, 1 + random() * 10, (random() - .5) * 70);
       scene.add(spore);
       spores.push({ mesh: spore, speed: .3 + random() * .7, phase: random() * 6 });
     }
@@ -279,8 +304,8 @@
     document.addEventListener('keyup', event => keys[event.code] = false);
     document.addEventListener('mousemove', event => {
       if (!locked) return;
-      yaw -= event.movementX * .0021;
-      pitch = THREE.MathUtils.clamp(pitch - event.movementY * .0018, -.45, .35);
+      yaw -= event.movementX * .0022;
+      pitch = THREE.MathUtils.clamp(pitch - event.movementY * .0018, -.3, .45);
     });
     document.addEventListener('pointerlockchange', () => {
       locked = document.pointerLockElement === renderer.domElement;
@@ -288,9 +313,8 @@
 
     function interact() {
       if (!locked) return;
-
       for (const item of seeds) {
-        if (item.visible && distanceXZ(player.position, item.position) < 2.7) {
+        if (item.visible && distanceXZ(player.position, item.position) < 2.8) {
           item.visible = false;
           collected++;
           if (collected < 3) {
@@ -304,13 +328,13 @@
         }
       }
 
-      if (distanceXZ(player.position, shrine.position) < 4.5) {
+      if (distanceXZ(player.position, shrine.position) < 4) {
         if (collected === 3 && !awakened) {
           awakened = true;
-          source.material.emissiveIntensity = 3.2;
+          source.material.emissiveIntensity = 3;
           sourceLight.intensity = 4;
           scene.fog.color.set(0x0b3933);
-          scene.fog.density = .013;
+          scene.fog.density = .009;
           objective.textContent = 'Долина снова сияет. Задание выполнено!';
           announce('Источник пробуждён — свет вернулся в долину.');
         } else if (collected < 3) {
@@ -318,16 +342,17 @@
         } else {
           announce('Свет вернулся в лес. Спасибо, хранитель.');
         }
-        return;
+      } else {
+        announce('Поблизости нет объекта для взаимодействия.');
       }
-
-      announce('Поблизости нет объекта для взаимодействия.');
     }
 
     const clock = new THREE.Clock();
     const forward = new THREE.Vector3();
     const right = new THREE.Vector3();
     const move = new THREE.Vector3();
+    const cameraTarget = new THREE.Vector3();
+    const cameraOffset = new THREE.Vector3();
 
     function animate() {
       requestAnimationFrame(animate);
@@ -337,14 +362,14 @@
       for (const item of seeds) {
         if (!item.visible) continue;
         item.rotation.y += dt * .55;
-        item.position.y = Math.sin(time * 1.8 + item.userData.index) * .12;
+        item.position.y = Math.sin(time * 1.8 + item.userData.index) * .1;
       }
-      source.rotation.y += dt * .38;
-      source.position.y = 1.8 + Math.sin(time * 1.4) * .1;
+      source.rotation.y += dt * .35;
+      source.position.y = 1.5 + Math.sin(time * 1.4) * .1;
 
       for (const spore of spores) {
-        spore.mesh.position.y += Math.sin(time * spore.speed + spore.phase) * dt * .14;
-        spore.mesh.position.x += Math.cos(time * .2 + spore.phase) * dt * .08;
+        spore.mesh.position.y += Math.sin(time * spore.speed + spore.phase) * dt * .12;
+        spore.mesh.position.x += Math.cos(time * .2 + spore.phase) * dt * .07;
       }
 
       forward.set(-Math.sin(yaw), 0, -Math.cos(yaw));
@@ -356,24 +381,33 @@
       if (keys.KeyA || keys.ArrowLeft) move.sub(right);
 
       if (move.lengthSq()) {
-        move.normalize().multiplyScalar(dt * (keys.ShiftLeft ? 7.5 : 4.8));
+        move.normalize().multiplyScalar(dt * (keys.ShiftLeft ? 7 : 4.5));
         player.position.add(move);
-        player.position.x = THREE.MathUtils.clamp(player.position.x, -46, 46);
-        player.position.z = THREE.MathUtils.clamp(player.position.z, -48, 48);
+        player.position.x = THREE.MathUtils.clamp(player.position.x, -44, 44);
+        player.position.z = THREE.MathUtils.clamp(player.position.z, -47, 47);
+
+        // Face the direction of travel.
+        player.rotation.y = Math.atan2(-move.x, -move.z);
       }
 
-      // First-person view positioned at the explorer's eyes.
-      const eye = player.position.clone().add(new THREE.Vector3(0, 1.72, 0));
-      camera.position.copy(eye);
-      camera.rotation.order = 'YXZ';
-      camera.rotation.y = yaw;
-      camera.rotation.x = pitch;
+      // Third-person camera follows behind the explorer.
+      const distance = 6.2;
+      const horizontal = Math.cos(pitch) * distance;
+      cameraOffset.set(
+        Math.sin(yaw) * horizontal,
+        2.5 + Math.sin(pitch) * distance,
+        Math.cos(yaw) * horizontal
+      );
+      cameraTarget.set(player.position.x, player.position.y + 1.25, player.position.z);
+      const desiredCamera = cameraTarget.clone().add(cameraOffset);
+      camera.position.lerp(desiredCamera, 1 - Math.exp(-6 * dt));
+      camera.lookAt(cameraTarget);
 
-      let isNear = distanceXZ(player.position, shrine.position) < 4.5;
+      let nearObject = distanceXZ(player.position, shrine.position) < 4;
       for (const item of seeds) {
-        if (item.visible && distanceXZ(player.position, item.position) < 2.7) isNear = true;
+        if (item.visible && distanceXZ(player.position, item.position) < 2.8) nearObject = true;
       }
-      hint.style.display = isNear && locked ? 'block' : 'none';
+      hint.style.display = nearObject && locked ? 'block' : 'none';
 
       renderer.render(scene, camera);
     }
