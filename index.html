@@ -6,40 +6,158 @@
   <title>Эхо Аурелии — лесной дозор</title>
   <style>
     * { box-sizing: border-box }
-    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #041918; color: #d8fff4; font-family: system-ui, sans-serif }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #041918;
+      color: #d8fff4;
+      font-family: system-ui, sans-serif;
+    }
     canvas { display: block }
     #hud { position: fixed; inset: 0; pointer-events: none }
-    #brand { position: absolute; top: 16px; left: 18px; text-shadow: 0 2px 8px #001c }
-    #brand b { display: block; color: #a0ffe1; font-size: 17px; letter-spacing: .16em }
+    #brand {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      text-shadow: 0 2px 8px #001c;
+    }
+    #brand b {
+      display: block;
+      color: #a0ffe1;
+      font-size: 17px;
+      letter-spacing: .16em;
+    }
     #brand small { color: #c2ded6; font-size: 11px }
-    #quest { position: absolute; top: 16px; right: 18px; width: min(335px, calc(100vw - 36px)); padding: 14px 16px; background: #041317dc; border: 1px solid #61dbbf66; border-radius: 12px; box-shadow: 0 8px 30px #0018 }
-    #quest b { display: block; margin-bottom: 5px; color: #a0ffe1; font-size: 14px }
+    #quest {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      width: min(335px, calc(100vw - 36px));
+      padding: 14px 16px;
+      background: #041317dc;
+      border: 1px solid #61dbbf66;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px #0018;
+    }
+    #quest b {
+      display: block;
+      margin-bottom: 5px;
+      color: #a0ffe1;
+      font-size: 14px;
+    }
     #quest span { color: #d2e8e1; font-size: 12px }
-    #reticle { position: absolute; top: 50%; left: 50%; width: 7px; height: 7px; border: 1px solid #cafff1; border-radius: 50%; transform: translate(-50%,-50%); box-shadow: 0 0 8px #54ffe0 }
-    #hint { display: none; position: absolute; bottom: 76px; left: 50%; transform: translateX(-50%); background: #051816e8; border: 1px solid #75edd188; border-radius: 9px; padding: 9px 14px; white-space: nowrap; font-size: 13px }
-    #toast { display: none; position: absolute; left: 50%; bottom: 124px; transform: translateX(-50%); background: #061917ef; border: 1px solid #75edd188; border-radius: 10px; padding: 11px 15px; font-size: 13px; max-width: calc(100vw - 32px); text-align: center }
-    #controls { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); white-space: nowrap; color: #cde8df; font-size: 11px; text-shadow: 0 2px 6px #000 }
-    #start { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; background: #031310bd; backdrop-filter: blur(4px) }
-    #card { width: min(460px, calc(100vw - 32px)); padding: 28px; border-radius: 16px; background: #061917f2; border: 1px solid #76e9cd66; text-align: center; box-shadow: 0 18px 70px #0008 }
-    #card h1 { margin: 0 0 9px; color: #9fffe0; font-size: 21px; letter-spacing: .14em }
+    #reticle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 7px;
+      height: 7px;
+      border: 1px solid #cafff1;
+      border-radius: 50%;
+      transform: translate(-50%,-50%);
+      box-shadow: 0 0 8px #54ffe0;
+    }
+    #hint {
+      display: none;
+      position: absolute;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #051816e8;
+      border: 1px solid #75edd188;
+      border-radius: 9px;
+      padding: 9px 14px;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    #toast {
+      display: none;
+      position: absolute;
+      left: 50%;
+      bottom: 124px;
+      transform: translateX(-50%);
+      background: #061917ef;
+      border: 1px solid #75edd188;
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 13px;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    #controls {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      color: #cde8df;
+      font-size: 11px;
+      text-shadow: 0 2px 6px #000;
+    }
+    #start {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      background: #031310bd;
+      backdrop-filter: blur(4px);
+    }
+    #card {
+      width: min(460px, calc(100vw - 32px));
+      padding: 28px;
+      border-radius: 16px;
+      background: #061917f2;
+      border: 1px solid #76e9cd66;
+      text-align: center;
+      box-shadow: 0 18px 70px #0008;
+    }
+    #card h1 {
+      margin: 0 0 9px;
+      color: #9fffe0;
+      font-size: 21px;
+      letter-spacing: .14em;
+    }
     #card p { color: #d4e9e2; line-height: 1.55; font-size: 14px }
-    button { pointer-events: auto; margin-top: 8px; padding: 12px 23px; border: 0; border-radius: 99px; background: linear-gradient(90deg,#91f7d1,#76d9db); color: #05201a; font-weight: 800; cursor: pointer }
+    button {
+      pointer-events: auto;
+      margin-top: 8px;
+      padding: 12px 23px;
+      border: 0;
+      border-radius: 99px;
+      background: linear-gradient(90deg,#91f7d1,#76d9db);
+      color: #05201a;
+      font-weight: 800;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div id="hud">
-    <div id="brand"><b>ЭХО АУРЕЛИИ</b><small>Хроники живого леса</small></div>
-    <div id="quest"><b>Задание · Голос источника</b><span id="objective">Найди три световых семени в лесу.</span></div>
-    <div id="reticle"></div>
-    <div id="hint">Нажми <b>E</b>, чтобы исследовать</div>
-    <div id="toast"></div>
-    <div id="controls">WASD — движение · мышь — обзор · E — взаимодействие · Shift — бег · Esc — освободить мышь</div>
+    <div id="brand">
+      <b>ЭХО АУРЕЛИИ</b>
+      <small>Хроники живого леса</small>
+    </div>
+<div id="quest">
+  <b>Задание · Голос источника</b>
+  <span id="objective">Найди три световых семени в лесу.</span>
+</div>
+
+<div id="reticle"></div>
+<div id="hint">Нажми <b>E</b>, чтобы исследовать</div>
+<div id="toast"></div>
+<div id="controls">
+  WASD — движение · мышь — обзор · E — взаимодействие · Shift — бег · Esc — освободить мышь
+</div>
+
   </div>
   <div id="start">
     <div id="card">
       <h1>ЭХО АУРЕЛИИ</h1>
       <p>Лес теряет свет. Исследуй тропу, найди три световых семени и верни их древнему источнику.</p>
-      <p>Теперь персонаж виден со спины. Нажми кнопку, затем осматривайся мышью и перемещайся клавишами WASD.</p>
+      <p>Персонаж виден со спины. Осматривайся мышью, двигайся клавишами WASD и нажимай E рядом с предметами.</p>
       <button id="play">Войти в лес</button>
     </div>
   </div>
@@ -51,6 +169,7 @@
     scene.fog = new THREE.FogExp2(0x071918, 0.012);
 
     const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.1, 180);
+
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -79,7 +198,11 @@
     function makeHill(x, z, sx, sy, sz, color) {
       const hill = new THREE.Mesh(
         new THREE.IcosahedronGeometry(1, 1),
-        new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true })
+        new THREE.MeshStandardMaterial({
+          color,
+          roughness: 1,
+          flatShading: true
+        })
       );
       hill.position.set(x, sy * .42, z);
       hill.scale.set(sx, sy, sz);
@@ -87,6 +210,7 @@
       hill.castShadow = true;
       scene.add(hill);
     }
+
     makeHill(15, -16, 23, 5, 14, 0x07594e);
     makeHill(-30, -24, 15, 3.5, 11, 0x06483f);
     makeHill(38, 6, 16, 4, 12, 0x075248);
@@ -96,34 +220,51 @@
       const z = 22 - i * 2.5;
       trailPoints.push(new THREE.Vector3(Math.sin(i * .15) * 2.5, .035, z));
     }
+
     const trail = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trailPoints), 120, 3.7, 8, false),
+      new THREE.TubeGeometry(
+        new THREE.CatmullRomCurve3(trailPoints),
+        120,
+        3.7,
+        8,
+        false
+      ),
       new THREE.MeshStandardMaterial({ color: 0x06312d, roughness: 1 })
     );
     scene.add(trail);
 
     let randomSeed = 8457;
+
     function random() {
       randomSeed = (randomSeed * 1664525 + 1013904223) >>> 0;
       return randomSeed / 4294967296;
     }
 
-    // Smaller trunks and canopies leave the character and path visible.
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x102523, roughness: 1, flatShading: true });
+    const trunkMat = new THREE.MeshStandardMaterial({
+      color: 0x102523,
+      roughness: 1,
+      flatShading: true
+    });
+
     const canopyMats = [
       new THREE.MeshStandardMaterial({ color: 0x075247, roughness: 1, flatShading: true }),
       new THREE.MeshStandardMaterial({ color: 0x0a6658, roughness: 1, flatShading: true }),
       new THREE.MeshStandardMaterial({ color: 0x0b4b55, roughness: 1, flatShading: true })
     ];
 
+    // Smaller trees help keep the character and path visible.
     for (let i = 0; i < 145; i++) {
       const x = (random() - .5) * 100;
       const z = (random() - .5) * 100;
       const pathX = Math.sin((22 - z) * .06) * 2.5;
+
       if (Math.abs(x - pathX) < 5.2) continue;
 
       const height = 4.5 + random() * 4.5;
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.24, .45, height, 6), trunkMat);
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(.24, .45, height, 6),
+        trunkMat
+      );
       trunk.position.set(x, height / 2, z);
       trunk.castShadow = true;
       scene.add(trunk);
@@ -145,27 +286,45 @@
     }
 
     const grassMat = new THREE.MeshStandardMaterial({
-      color: 0x22b69f, emissive: 0x074b40, roughness: .8, flatShading: true
+      color: 0x22b69f,
+      emissive: 0x074b40,
+      roughness: .8,
+      flatShading: true
     });
+
     for (let i = 0; i < 110; i++) {
       const x = (random() - .5) * 62;
       const z = (random() - .5) * 62;
-      const blade = new THREE.Mesh(new THREE.ConeGeometry(.15, .55 + random() * .4, 4), grassMat);
+      const blade = new THREE.Mesh(
+        new THREE.ConeGeometry(.15, .55 + random() * .4, 4),
+        grassMat
+      );
       blade.position.set(x, .3, z);
       scene.add(blade);
     }
 
-    // Visible third-person explorer, with original design.
+    // Third-person player with original braid and tail.
     const player = new THREE.Group();
     player.position.set(0, 0, 15);
     scene.add(player);
 
     const suitMat = new THREE.MeshStandardMaterial({
-      color: 0x16a995, roughness: .48, emissive: 0x06352d
+      color: 0x16a995,
+      roughness: .48,
+      emissive: 0x06352d
     });
-    const darkMat = new THREE.MeshStandardMaterial({ color: 0x263e35, roughness: .85 });
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0x72cdb8, roughness: .48 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0xe6bf7c, roughness: .55 });
+    const darkMat = new THREE.MeshStandardMaterial({
+      color: 0x172b27,
+      roughness: .88
+    });
+    const skinMat = new THREE.MeshStandardMaterial({
+      color: 0x72cdb8,
+      roughness: .48
+    });
+    const trimMat = new THREE.MeshStandardMaterial({
+      color: 0xe6bf7c,
+      roughness: .55
+    });
 
     function addPart(geometry, material, x, y, z, parent = player) {
       const mesh = new THREE.Mesh(geometry, material);
@@ -176,57 +335,154 @@
       return mesh;
     }
 
-    // Torso, neck, head.
+    // Torso, neck and head.
     addPart(new THREE.CapsuleGeometry(.34, .68, 5, 8), suitMat, 0, 1.24, 0);
     addPart(new THREE.CylinderGeometry(.12, .14, .2, 8), skinMat, 0, 1.76, 0);
-    const head = addPart(new THREE.SphereGeometry(.29, 14, 12), skinMat, 0, 2.08, 0);
+
+    const head = addPart(
+      new THREE.SphereGeometry(.29, 14, 12),
+      skinMat,
+      0, 2.08, 0
+    );
     head.scale.set(1, 1.08, .95);
 
-    // Hair cap and simple original side locks.
-    addPart(new THREE.SphereGeometry(.3, 12, 8, 0, Math.PI * 2, 0, Math.PI * .48), darkMat, 0, 2.16, -.025);
+    // Dark hair cap.
+    addPart(
+      new THREE.SphereGeometry(.305, 12, 8, 0, Math.PI * 2, 0, Math.PI * .48),
+      darkMat,
+      0, 2.17, -.02
+    );
+
+    // Braid trailing down the character's back.
+    const braid = new THREE.Group();
+    braid.position.set(0, 2.03, .22);
+    player.add(braid);
+
+    for (let i = 0; i < 9; i++) {
+      const segment = new THREE.Mesh(
+        new THREE.CapsuleGeometry(.055 - i * .0025, .12, 3, 5),
+        i % 2 === 0 ? darkMat : trimMat
+      );
+      segment.position.set(0, -i * .105, i * .018);
+      segment.castShadow = true;
+      braid.add(segment);
+    }
+
+    const braidTie = new THREE.Mesh(
+      new THREE.SphereGeometry(.07, 8, 6),
+      trimMat
+    );
+    braidTie.position.set(0, -.82, .16);
+    braid.add(braidTie);
+
+    // Long tail behind the body.
+    const tail = new THREE.Group();
+    tail.position.set(0, .78, .2);
+    player.add(tail);
+
+    for (let i = 0; i < 10; i++) {
+      const radius = .11 * (1 - i / 12);
+      const segment = new THREE.Mesh(
+        new THREE.CapsuleGeometry(radius, .22, 3, 6),
+        i % 3 === 0 ? suitMat : skinMat
+      );
+      segment.position.set(0, -i * .13, .16 + i * .105);
+      segment.castShadow = true;
+      tail.add(segment);
+    }
+
+    const tailTip = new THREE.Mesh(
+      new THREE.ConeGeometry(.12, .32, 6),
+      darkMat
+    );
+    tailTip.position.set(0, -.12, 1.35);
+    tailTip.rotation.x = Math.PI / 2;
+    tail.add(tailTip);
+
+    // Side locks.
     for (const side of [-1, 1]) {
-      const lock = addPart(new THREE.CylinderGeometry(.035, .06, .55, 6), darkMat, side * .25, 1.91, .015);
+      const lock = addPart(
+        new THREE.CylinderGeometry(.035, .055, .42, 6),
+        darkMat,
+        side * .25, 1.91, .015
+      );
       lock.rotation.z = side * -.1;
     }
 
-    // Shoulders, arms, hands.
+    // Shoulders, arms and hands.
     for (const side of [-1, 1]) {
       addPart(new THREE.SphereGeometry(.18, 8, 8), suitMat, side * .43, 1.52, 0);
-      const upperArm = addPart(new THREE.CapsuleGeometry(.105, .43, 4, 6), skinMat, side * .49, 1.24, 0);
+
+      const upperArm = addPart(
+        new THREE.CapsuleGeometry(.105, .43, 4, 6),
+        skinMat,
+        side * .49, 1.24, 0
+      );
       upperArm.rotation.z = side * -.12;
-      const forearm = addPart(new THREE.CapsuleGeometry(.085, .36, 4, 6), skinMat, side * .53, .88, 0);
+
+      const forearm = addPart(
+        new THREE.CapsuleGeometry(.085, .36, 4, 6),
+        skinMat,
+        side * .53, .88, 0
+      );
       forearm.rotation.z = side * -.08;
+
       addPart(new THREE.SphereGeometry(.105, 8, 8), skinMat, side * .54, .62, -.01);
     }
 
-    // Belt and simple tunic panels.
+    // Belt and tunic panels.
     addPart(new THREE.CylinderGeometry(.29, .32, .14, 10), trimMat, 0, .88, 0);
-    const tunic = addPart(new THREE.BoxGeometry(.52, .48, .08), darkMat, 0, .61, -.19);
+
+    const tunic = addPart(
+      new THREE.BoxGeometry(.52, .48, .08),
+      darkMat,
+      0, .61, -.19
+    );
     tunic.rotation.x = -.12;
+
     addPart(new THREE.BoxGeometry(.12, .4, .09), trimMat, .12, .62, -.24);
 
     // Legs and boots.
     for (const side of [-1, 1]) {
-      const leg = addPart(new THREE.CapsuleGeometry(.13, .52, 4, 6), suitMat, side * .17, .35, 0);
+      const leg = addPart(
+        new THREE.CapsuleGeometry(.13, .52, 4, 6),
+        suitMat,
+        side * .17, .35, 0
+      );
       leg.rotation.z = side * .025;
-      addPart(new THREE.BoxGeometry(.19, .12, .34), darkMat, side * .17, .08, -.08);
+
+      addPart(
+        new THREE.BoxGeometry(.19, .12, .34),
+        darkMat,
+        side * .17, .08, -.08
+      );
     }
 
-    // Small pack with a softly glowing indicator.
+    // Backpack with a small glowing light.
     addPart(new THREE.BoxGeometry(.4, .48, .19), darkMat, 0, 1.25, .31);
+
     const packLight = new THREE.PointLight(0x62ffe0, .5, 4);
     packLight.position.set(0, 1.45, .45);
     player.add(packLight);
 
     // Collectible luminous seeds.
     const seeds = [];
-    const seedPositions = [[-8, 0, 0], [8, 0, -16], [-7, 0, -31]];
+    const seedPositions = [
+      [-8, 0, 0],
+      [8, 0, -16],
+      [-7, 0, -31]
+    ];
+
     seedPositions.forEach((position, index) => {
       const group = new THREE.Group();
+
       const orb = new THREE.Mesh(
         new THREE.IcosahedronGeometry(.56, 0),
         new THREE.MeshStandardMaterial({
-          color: 0xcafff4, emissive: 0x4effdf, emissiveIntensity: 2.2, flatShading: true
+          color: 0xcafff4,
+          emissive: 0x4effdf,
+          emissiveIntensity: 2.2,
+          flatShading: true
         })
       );
       orb.position.y = .8;
@@ -252,34 +508,65 @@
 
     // Ancient source at the end of the trail.
     const shrine = new THREE.Group();
-    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x47655b, roughness: .85, flatShading: true });
-    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, .55, 7), stoneMat);
+
+    const stoneMat = new THREE.MeshStandardMaterial({
+      color: 0x47655b,
+      roughness: .85,
+      flatShading: true
+    });
+
+    const plinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.5, 1.8, .55, 7),
+      stoneMat
+    );
     plinth.position.y = .28;
     shrine.add(plinth);
+
     const source = new THREE.Mesh(
       new THREE.OctahedronGeometry(.78, 0),
-      new THREE.MeshStandardMaterial({ color: 0xbafff1, emissive: 0x168d7d, emissiveIntensity: .6, flatShading: true })
+      new THREE.MeshStandardMaterial({
+        color: 0xbafff1,
+        emissive: 0x168d7d,
+        emissiveIntensity: .6,
+        flatShading: true
+      })
     );
     source.position.y = 1.5;
     shrine.add(source);
+
     const sourceLight = new THREE.PointLight(0x4bffe0, .5, 14);
     sourceLight.position.y = 1.5;
     shrine.add(sourceLight);
+
     shrine.position.set(0, 0, -42);
     scene.add(shrine);
 
+    // Floating spores.
     const spores = [];
     const sporeMat = new THREE.MeshBasicMaterial({ color: 0x9effe8 });
+
     for (let i = 0; i < 75; i++) {
-      const spore = new THREE.Mesh(new THREE.SphereGeometry(.025 + random() * .03, 5, 5), sporeMat);
-      spore.position.set((random() - .5) * 65, 1 + random() * 10, (random() - .5) * 70);
+      const spore = new THREE.Mesh(
+        new THREE.SphereGeometry(.025 + random() * .03, 5, 5),
+        sporeMat
+      );
+      spore.position.set(
+        (random() - .5) * 65,
+        1 + random() * 10,
+        (random() - .5) * 70
+      );
       scene.add(spore);
-      spores.push({ mesh: spore, speed: .3 + random() * .7, phase: random() * 6 });
+      spores.push({
+        mesh: spore,
+        speed: .3 + random() * .7,
+        phase: random() * 6
+      });
     }
 
     const objective = document.getElementById('objective');
     const hint = document.getElementById('hint');
     const toast = document.getElementById('toast');
+
     let collected = 0;
     let awakened = false;
     let toastTimer;
@@ -288,9 +575,14 @@
       toast.textContent = text;
       toast.style.display = 'block';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.style.display = 'none', 2600);
+      toastTimer = setTimeout(() => {
+        toast.style.display = 'none';
+      }, 2600);
     }
-    function distanceXZ(a, b) { return Math.hypot(a.x - b.x, a.z - b.z); }
+
+    function distanceXZ(a, b) {
+      return Math.hypot(a.x - b.x, a.z - b.z);
+    }
 
     let yaw = 0;
     let pitch = -.08;
@@ -301,22 +593,34 @@
       keys[event.code] = true;
       if (event.code === 'KeyE') interact();
     });
-    document.addEventListener('keyup', event => keys[event.code] = false);
+
+    document.addEventListener('keyup', event => {
+      keys[event.code] = false;
+    });
+
     document.addEventListener('mousemove', event => {
       if (!locked) return;
+
       yaw -= event.movementX * .0022;
-      pitch = THREE.MathUtils.clamp(pitch - event.movementY * .0018, -.3, .45);
+      pitch = THREE.MathUtils.clamp(
+        pitch - event.movementY * .0018,
+        -.3,
+        .45
+      );
     });
+
     document.addEventListener('pointerlockchange', () => {
       locked = document.pointerLockElement === renderer.domElement;
     });
 
     function interact() {
       if (!locked) return;
+
       for (const item of seeds) {
         if (item.visible && distanceXZ(player.position, item.position) < 2.8) {
           item.visible = false;
           collected++;
+
           if (collected < 3) {
             objective.textContent = `Найдено световых семян: ${collected} из 3.`;
             announce('Световое семя собрано. Лес тихо отзывается.');
@@ -356,14 +660,28 @@
 
     function animate() {
       requestAnimationFrame(animate);
+
       const dt = Math.min(clock.getDelta(), .04);
       const time = clock.elapsedTime;
+
+      const moving =
+        keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD ||
+        keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight;
+
+      // Braid and tail sway while walking and gently idle while standing.
+      const sway = Math.sin(time * (moving ? 9 : 2.4));
+      braid.rotation.x = -.10 + sway * (moving ? .08 : .025);
+      braid.rotation.z = sway * (moving ? .06 : .018);
+      tail.rotation.x = -.12 + sway * (moving ? .18 : .055);
+      tail.rotation.y = Math.cos(time * (moving ? 7 : 1.8)) * (moving ? .14 : .045);
+      tail.rotation.z = sway * (moving ? .12 : .035);
 
       for (const item of seeds) {
         if (!item.visible) continue;
         item.rotation.y += dt * .55;
         item.position.y = Math.sin(time * 1.8 + item.userData.index) * .1;
       }
+
       source.rotation.y += dt * .35;
       source.position.y = 1.5 + Math.sin(time * 1.4) * .1;
 
@@ -375,6 +693,7 @@
       forward.set(-Math.sin(yaw), 0, -Math.cos(yaw));
       right.set(Math.cos(yaw), 0, -Math.sin(yaw));
       move.set(0, 0, 0);
+
       if (keys.KeyW || keys.ArrowUp) move.add(forward);
       if (keys.KeyS || keys.ArrowDown) move.sub(forward);
       if (keys.KeyD || keys.ArrowRight) move.add(right);
@@ -386,42 +705,55 @@
         player.position.x = THREE.MathUtils.clamp(player.position.x, -44, 44);
         player.position.z = THREE.MathUtils.clamp(player.position.z, -47, 47);
 
-        // Face the direction of travel.
+        // Face the direction of movement.
         player.rotation.y = Math.atan2(-move.x, -move.z);
       }
 
-      // Third-person camera follows behind the explorer.
-      const distance = 6.2;
-      const horizontal = Math.cos(pitch) * distance;
+      // Third-person camera follows behind the character.
+      const cameraDistance = 6.2;
+      const horizontalDistance = Math.cos(pitch) * cameraDistance;
+
       cameraOffset.set(
-        Math.sin(yaw) * horizontal,
-        2.5 + Math.sin(pitch) * distance,
-        Math.cos(yaw) * horizontal
+        Math.sin(yaw) * horizontalDistance,
+        2.5 + Math.sin(pitch) * cameraDistance,
+        Math.cos(yaw) * horizontalDistance
       );
-      cameraTarget.set(player.position.x, player.position.y + 1.25, player.position.z);
+
+      cameraTarget.set(
+        player.position.x,
+        player.position.y + 1.25,
+        player.position.z
+      );
+
       const desiredCamera = cameraTarget.clone().add(cameraOffset);
       camera.position.lerp(desiredCamera, 1 - Math.exp(-6 * dt));
       camera.lookAt(cameraTarget);
 
       let nearObject = distanceXZ(player.position, shrine.position) < 4;
-      for (const item of seeds) {
-        if (item.visible && distanceXZ(player.position, item.position) < 2.8) nearObject = true;
-      }
-      hint.style.display = nearObject && locked ? 'block' : 'none';
 
+      for (const item of seeds) {
+        if (item.visible && distanceXZ(player.position, item.position) < 2.8) {
+          nearObject = true;
+        }
+      }
+
+      hint.style.display = nearObject && locked ? 'block' : 'none';
       renderer.render(scene, camera);
     }
+
     animate();
 
     document.getElementById('play').addEventListener('click', () => {
       document.getElementById('start').style.display = 'none';
       renderer.domElement.requestPointerLock();
     });
+
     renderer.domElement.addEventListener('click', () => {
       if (document.getElementById('start').style.display === 'none' && !locked) {
         renderer.domElement.requestPointerLock();
       }
     });
+
     addEventListener('resize', () => {
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
